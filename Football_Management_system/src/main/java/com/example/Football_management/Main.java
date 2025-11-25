@@ -1,5 +1,6 @@
 import java.util.Scanner;
 
+
 public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -18,6 +19,7 @@ public class Main {
         int num = sc.nextInt();
         sc.nextLine(); 
 
+        
         if (num == 1) {
             System.out.println("1. Player Management");
             System.out.print("Please enter the player name: ");
