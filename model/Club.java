@@ -1,6 +1,7 @@
 package model;
 
 import java.util.Scanner;
+import java.io.*;   
 
 public class Club {
     int id;
@@ -9,11 +10,11 @@ public class Club {
     int budget;
     String facilities;
 
-    // Default constructor
+    static final String FILE_NAME = "clubs.txt";
+
     public Club() {
     }
 
-    // Parameterized constructor
     public Club(int id, String name, String owner, int budget, String facilities) {
         this.id = id;
         this.name = name;
@@ -22,7 +23,6 @@ public class Club {
         this.facilities = facilities;
     }
 
-    // Getters and Setters
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getName() { return name; }
@@ -34,7 +34,6 @@ public class Club {
     public String getFacilities() { return facilities; }
     public void setFacilities(String facilities) { this.facilities = facilities; }
 
-    // Display method
     public void displayClub() {
         System.out.println("ID: " + id);
         System.out.println("Name: " + name);
@@ -44,7 +43,6 @@ public class Club {
         System.out.println("-------------------------");
     }
 
-    // Input method
     public void inputClubDetails() {
         Scanner sc = new Scanner(System.in);
         System.out.print("Enter Club ID: ");
@@ -65,12 +63,68 @@ public class Club {
         facilities = sc.nextLine();
     }
 
+    
+    public String toFileString() {
+        return id + "," + name + "," + owner + "," + budget + "," + facilities;
+    }
+
+   
+    public void saveToFile() {
+        try {
+            FileWriter fw = new FileWriter(FILE_NAME, true);
+            BufferedWriter bw = new BufferedWriter(fw);
+            bw.write(toFileString());
+            bw.newLine();
+            bw.close();
+            System.out.println("✅ Club saved to file successfully!");
+        } catch (IOException e) {
+            System.out.println("❌ Error saving club to file.");
+        }
+    }
+
+    
+    public static void readFromFile() {
+        try {
+            File file = new File(FILE_NAME);
+
+            if (!file.exists()) {
+                System.out.println("No club data available.");
+                return;
+            }
+
+            BufferedReader br = new BufferedReader(new FileReader(file));
+            String line;
+
+            System.out.println("\n--- Club List ---");
+
+            while ((line = br.readLine()) != null) {
+                String[] data = line.split(",");
+
+                Club club = new Club(
+                        Integer.parseInt(data[0]),
+                        data[1],
+                        data[2],
+                        Integer.parseInt(data[3]),
+                        data[4]
+                );
+
+                club.displayClub();
+            }
+
+            br.close();
+
+        } catch (IOException e) {
+            System.out.println("❌ Error reading club file.");
+        }
+    }
+
     public static void main(String[] args) {
         Club club = new Club();
         club.inputClubDetails();
-        System.out.println("\nClub Details:");
-        club.displayClub();
+        club.saveToFile();        
+        readFromFile();           
     }
 }
+
 
 

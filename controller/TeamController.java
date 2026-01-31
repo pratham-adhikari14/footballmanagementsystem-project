@@ -1,5 +1,8 @@
+
 package controller;
+
 import java.util.Scanner;
+import java.io.*;  
 
 class Team {
     String teamName;
@@ -18,16 +21,20 @@ class Team {
         System.out.println("Captain   : " + captainName);
         System.out.println("-------------------------");
     }
+
+   
+    String toFileString() {
+        return teamName + "," + coachName + "," + captainName;
+    }
 }
 
 public class TeamController {
 
+    static final String FILE_NAME = "teams.txt";
+
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
-
-        Team[] teams = new Team[5]; 
-        int count = 0;
 
         while (true) {
             System.out.println("\n--- Team Controller Menu ---");
@@ -37,39 +44,67 @@ public class TeamController {
             System.out.print("Enter choice: ");
 
             int choice = sc.nextInt();
-            sc.nextLine(); 
+            sc.nextLine();
 
             switch (choice) {
 
                 case 1:
-                    if (count >= 5) {
-                        System.out.println("❌ Team limit reached!");
-                        break;
+                    try {
+                        System.out.print("Enter team name: ");
+                        String teamName = sc.nextLine();
+
+                        System.out.print("Enter coach name: ");
+                        String coachName = sc.nextLine();
+
+                        System.out.print("Enter captain name: ");
+                        String captainName = sc.nextLine();
+
+                        Team team = new Team(teamName, coachName, captainName);
+
+                       
+                        FileWriter fw = new FileWriter(FILE_NAME, true);
+                        BufferedWriter bw = new BufferedWriter(fw);
+                        bw.write(team.toFileString());
+                        bw.newLine();
+                        bw.close();
+
+                        System.out.println("✅ Team saved to file successfully!");
+
+                    } catch (IOException e) {
+                        System.out.println("❌ Error writing to file.");
                     }
-
-                    System.out.print("Enter team name: ");
-                    String teamName = sc.nextLine();
-
-                    System.out.print("Enter coach name: ");
-                    String coachName = sc.nextLine();
-
-                    System.out.print("Enter captain name: ");
-                    String captainName = sc.nextLine();
-
-                    teams[count] = new Team(teamName, coachName, captainName);
-                    count++;
-
-                    System.out.println("✅ Team added successfully!");
                     break;
 
                 case 2:
-                    if (count == 0) {
-                        System.out.println("No teams available.");
-                    } else {
-                        System.out.println("\n--- Team List ---");
-                        for (int i = 0; i < count; i++) {
-                            teams[i].display();
+                    try {
+                        File file = new File(FILE_NAME);
+
+                        if (!file.exists()) {
+                            System.out.println("No teams available.");
+                            break;
                         }
+
+                        BufferedReader br = new BufferedReader(new FileReader(file));
+                        String line;
+
+                        System.out.println("\n--- Team List ---");
+
+                        while ((line = br.readLine()) != null) {
+                            String[] data = line.split(",");
+
+                            Team team = new Team(
+                                    data[0],
+                                    data[1],
+                                    data[2]
+                            );
+
+                            team.display();
+                        }
+
+                        br.close();
+
+                    } catch (IOException e) {
+                        System.out.println("❌ Error reading from file.");
                     }
                     break;
 
@@ -84,3 +119,5 @@ public class TeamController {
         }
     }
 }
+
+

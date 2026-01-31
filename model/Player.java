@@ -1,16 +1,19 @@
 package model;
-import java.util.ArrayList;
 
+import java.util.ArrayList;
 import java.util.Scanner;
+import java.io.*; 
 
 public class Player {
-  
+
     private int playerId;
     private String name;
     private int age;
     private String position;
     private int goals;
     private int teamId;
+
+    static final String FILE_NAME = "players.txt";
 
     public Player() {}
 
@@ -23,13 +26,12 @@ public class Player {
         this.teamId = teamId;
     }
 
-    
     public void inputPlayer() {
         Scanner sc = new Scanner(System.in);
 
         System.out.print("Enter Player ID: ");
         this.playerId = sc.nextInt();
-        sc.nextLine(); 
+        sc.nextLine();
 
         System.out.print("Enter Player Name: ");
         this.name = sc.nextLine();
@@ -52,7 +54,6 @@ public class Player {
         System.out.println("✅ Player details added successfully!");
     }
 
-    
     public void displayPlayer() {
         System.out.println("\nPlayer ID : " + playerId);
         System.out.println("Name      : " + name);
@@ -63,10 +64,61 @@ public class Player {
         System.out.println("-----------------------------");
     }
 
+  
+    public String toFileString() {
+        return playerId + "," + name + "," + age + "," + position + "," + goals + "," + teamId;
+    }
+
    
+    public void saveToFile() {
+        try {
+            FileWriter fw = new FileWriter(FILE_NAME, true);
+            BufferedWriter bw = new BufferedWriter(fw);
+            bw.write(toFileString());
+            bw.newLine();
+            bw.close();
+            System.out.println("Player saved to file successfully!");
+        } catch (IOException e) {
+            System.out.println("Error saving player to file.");
+        }
+    }
+
+   
+    public static void readFromFile(ArrayList<Player> players) {
+        try {
+            File file = new File(FILE_NAME);
+            if (!file.exists()) {
+                System.out.println("No player data available.");
+                return;
+            }
+
+            BufferedReader br = new BufferedReader(new FileReader(file));
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] data = line.split(",");
+                Player p = new Player(
+                        Integer.parseInt(data[0]),
+                        data[1],
+                        Integer.parseInt(data[2]),
+                        data[3],
+                        Integer.parseInt(data[4]),
+                        Integer.parseInt(data[5])
+                );
+                players.add(p);
+            }
+            br.close();
+
+        } catch (IOException e) {
+            System.out.println("Error reading player data.");
+        }
+    }
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         ArrayList<Player> players = new ArrayList<>();
+
+       
+        readFromFile(players);
 
         int choice;
 
@@ -77,12 +129,13 @@ public class Player {
             System.out.println("0. Exit");
             System.out.print("Enter your choice: ");
             choice = sc.nextInt();
-            sc.nextLine(); 
+            sc.nextLine();
 
             switch (choice) {
                 case 1:
                     Player player = new Player();
-                    player.inputPlayer(); 
+                    player.inputPlayer();
+                    player.saveToFile();  // Save to file
                     players.add(player);
                     break;
 
