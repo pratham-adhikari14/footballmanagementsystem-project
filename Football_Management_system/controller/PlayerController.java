@@ -1,5 +1,7 @@
 package Football_Management_system.controller;
+
 import java.util.Scanner;
+import java.io.*;   
 
 class Player {
     String name;
@@ -21,16 +23,20 @@ class Player {
         System.out.println("Goals    : " + goals);
         System.out.println("-------------------------");
     }
+
+    
+    String toFileString() {
+        return name + "," + age + "," + position + "," + goals;
+    }
 }
 
 public class PlayerController {
 
+    static final String FILE_NAME = "players.txt";
+
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
-
-        Player[] players = new Player[5]; // store max 5 players
-        int count = 0;
 
         while (true) {
             System.out.println("\n--- Player Controller Menu ---");
@@ -40,43 +46,72 @@ public class PlayerController {
             System.out.print("Enter choice: ");
 
             int choice = sc.nextInt();
-            sc.nextLine(); // clear input buffer
+            sc.nextLine();
 
             switch (choice) {
 
                 case 1:
-                    if (count >= 5) {
-                        System.out.println("❌ Player list is full!");
-                        break;
+                    try {
+                        System.out.print("Enter name: ");
+                        String name = sc.nextLine();
+
+                        System.out.print("Enter age: ");
+                        int age = sc.nextInt();
+                        sc.nextLine();
+
+                        System.out.print("Enter position: ");
+                        String position = sc.nextLine();
+
+                        System.out.print("Enter goals: ");
+                        int goals = sc.nextInt();
+
+                        Player player = new Player(name, age, position, goals);
+
+                        // 🔹 Write player to file
+                        FileWriter fw = new FileWriter(FILE_NAME, true);
+                        BufferedWriter bw = new BufferedWriter(fw);
+                        bw.write(player.toFileString());
+                        bw.newLine();
+                        bw.close();
+
+                        System.out.println("✅ Player saved to file successfully!");
+
+                    } catch (IOException e) {
+                        System.out.println("❌ Error writing to file.");
                     }
-
-                    System.out.print("Enter name: ");
-                    String name = sc.nextLine();
-
-                    System.out.print("Enter age: ");
-                    int age = sc.nextInt();
-                    sc.nextLine();
-
-                    System.out.print("Enter position: ");
-                    String position = sc.nextLine();
-
-                    System.out.print("Enter goals: ");
-                    int goals = sc.nextInt();
-
-                    players[count] = new Player(name, age, position, goals);
-                    count++;
-
-                    System.out.println("✅ Player added successfully!");
                     break;
 
                 case 2:
-                    if (count == 0) {
-                        System.out.println("No players to show.");
-                    } else {
-                        System.out.println("\n--- Player List ---");
-                        for (int i = 0; i < count; i++) {
-                            players[i].display();
+                    try {
+                        File file = new File(FILE_NAME);
+
+                        if (!file.exists()) {
+                            System.out.println("No players to show.");
+                            break;
                         }
+
+                        BufferedReader br = new BufferedReader(new FileReader(file));
+                        String line;
+
+                        System.out.println("\n--- Player List ---");
+
+                        while ((line = br.readLine()) != null) {
+                            String[] data = line.split(",");
+
+                            Player player = new Player(
+                                    data[0],
+                                    Integer.parseInt(data[1]),
+                                    data[2],
+                                    Integer.parseInt(data[3])
+                            );
+
+                            player.display();
+                        }
+
+                        br.close();
+
+                    } catch (IOException e) {
+                        System.out.println("❌ Error reading from file.");
                     }
                     break;
 
@@ -91,6 +126,3 @@ public class PlayerController {
         }
     }
 }
-
-
-            

@@ -1,20 +1,21 @@
 package Football_Management_system.model;
 
 import java.util.Scanner;
+import java.io.*;  
 
 public class Coach {
-    int id;            
-    String name;        
-    int age;           
-    String contact;    
-    String teamAssigned; 
-    String experience; 
+    int id;
+    String name;
+    int age;
+    String contact;
+    String teamAssigned;
+    String experience;
 
-    // Default constructor
+    static final String FILE_NAME = "coaches.txt";
+
     public Coach() {
     }
 
-    // Parameterized constructor
     public Coach(int id, String name, int age, String contact, String teamAssigned, String experience) {
         this.id = id;
         this.name = name;
@@ -24,21 +25,6 @@ public class Coach {
         this.experience = experience;
     }
 
-    // Getters and Setters
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public int getAge() { return age; }
-    public void setAge(int age) { this.age = age; }
-    public String getContact() { return contact; }
-    public void setContact(String contact) { this.contact = contact; }
-    public String getTeamAssigned() { return teamAssigned; }
-    public void setTeamAssigned(String teamAssigned) { this.teamAssigned = teamAssigned; }
-    public String getExperience() { return experience; }
-    public void setExperience(String experience) { this.experience = experience; }
-
-    // Simple method to print coach details
     public void displayCoach() {
         System.out.println("ID: " + id);
         System.out.println("Name: " + name);
@@ -49,20 +35,19 @@ public class Coach {
         System.out.println("--------------------------");
     }
 
-    // Method to take user input and create a coach
     public void inputCoachDetails() {
         Scanner sc = new Scanner(System.in);
 
         System.out.print("Enter Coach ID: ");
         id = sc.nextInt();
-        sc.nextLine(); // consume leftover newline
+        sc.nextLine();
 
         System.out.print("Enter Coach Name: ");
         name = sc.nextLine();
 
         System.out.print("Enter Age: ");
         age = sc.nextInt();
-        sc.nextLine(); // consume leftover newline
+        sc.nextLine();
 
         System.out.print("Enter Contact: ");
         contact = sc.nextLine();
@@ -74,11 +59,64 @@ public class Coach {
         experience = sc.nextLine();
     }
 
-    // Main method to test input and display
+   
+    public String toFileString() {
+        return id + "," + name + "," + age + "," + contact + "," + teamAssigned + "," + experience;
+    }
+
+   
+    public void saveToFile() {
+        try {
+            FileWriter fw = new FileWriter(FILE_NAME, true);
+            BufferedWriter bw = new BufferedWriter(fw);
+            bw.write(toFileString());
+            bw.newLine();
+            bw.close();
+            System.out.println("Coach data saved to file.");
+        } catch (IOException e) {
+            System.out.println("Error saving coach data.");
+        }
+    }
+
+
+    public static void readFromFile() {
+        try {
+            File file = new File(FILE_NAME);
+            if (!file.exists()) {
+                System.out.println("No coach data available.");
+                return;
+            }
+
+            BufferedReader br = new BufferedReader(new FileReader(file));
+            String line;
+
+            System.out.println("\n--- Coach List ---");
+
+            while ((line = br.readLine()) != null) {
+                String[] data = line.split(",");
+
+                Coach c = new Coach(
+                        Integer.parseInt(data[0]),
+                        data[1],
+                        Integer.parseInt(data[2]),
+                        data[3],
+                        data[4],
+                        data[5]
+                );
+
+                c.displayCoach();
+            }
+
+            br.close();
+        } catch (IOException e) {
+            System.out.println("Error reading coach data.");
+        }
+    }
+
     public static void main(String[] args) {
         Coach coach = new Coach();
-        coach.inputCoachDetails();  // take input from user
-        System.out.println("\nCoach Details:");
-        coach.displayCoach();       // display entered details
+        coach.inputCoachDetails();
+        coach.saveToFile();      
+        readFromFile();          
     }
 }
