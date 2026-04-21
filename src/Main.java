@@ -1,19 +1,7 @@
+import service.*;
 import java.util.Scanner;
-import java.io.FileWriter;
-import java.io.IOException;
 
 public class Main {
-
-    
-    public static void saveToFile(String fileName, String data) {
-        try {
-            FileWriter writer = new FileWriter(fileName, true);
-            writer.write(data + "\n");
-            writer.close();
-        } catch (IOException e) {
-            System.out.println("Error saving file!");
-        }
-    }
 
     public static void main(String[] args) {
 
@@ -21,94 +9,40 @@ public class Main {
         int num;
 
         do {
-
             System.out.println("\n==== Football Management System ====");
             System.out.println("1. Player Management");
             System.out.println("2. Team Management");
             System.out.println("3. Match Management");
-            System.out.println("4. Manager Management");
+            System.out.println("4. Coach Management");
             System.out.println("5. Stadium Management");
-            System.out.println("6. Club Management");
-            System.out.println("7. Win/Loss Statistics");
-            System.out.println("8. Exit");
+            System.out.println("6. Exit");
 
             System.out.print("Enter choice: ");
             num = sc.nextInt();
-            sc.nextLine();
 
             switch (num) {
 
                 case 1:
-                    System.out.println("\n--- Player Management ---");
-                    System.out.print("Enter player name: ");
-                    String playerName = sc.nextLine();
-
-                    saveToFile("players.txt", playerName);
-
-                    System.out.println("Player " + playerName + " added successfully!");
+                    playerMenu();
                     break;
 
                 case 2:
-                    System.out.println("\n--- Team Management ---");
-                    System.out.print("Enter team name: ");
-                    String teamName = sc.nextLine();
-
-                    saveToFile("teams.txt", teamName);
-
-                    System.out.println("Team " + teamName + " added successfully!");
+                    teamMenu();
                     break;
 
                 case 3:
-                    System.out.println("\n--- Match Management ---");
-                    System.out.print("Enter match details: ");
-                    String matchName = sc.nextLine();
-
-                    saveToFile("matches.txt", matchName);
-
-                    System.out.println("Match " + matchName + " scheduled successfully!");
+                    matchMenu();
                     break;
 
                 case 4:
-                    System.out.println("\n--- Manager Management ---");
-                    System.out.print("Enter coach name: ");
-                    String managerName = sc.nextLine();
-
-                    saveToFile("coaches.txt", managerName);
-
-                    System.out.println("Coach " + managerName + " added successfully!");
+                    coachMenu();
                     break;
 
                 case 5:
-                    System.out.println("\n--- Stadium Management ---");
-                    System.out.print("Enter stadium name: ");
-                    String stadiumName = sc.nextLine();
-
-                    saveToFile("stadiums.txt", stadiumName);
-
-                    System.out.println("Stadium " + stadiumName + " added successfully!");
+                    stadiumMenu();
                     break;
 
                 case 6:
-                    System.out.println("\n--- Club Management ---");
-                    System.out.print("Enter club name: ");
-                    String clubName = sc.nextLine();
-
-                    saveToFile("clubs.txt", clubName);
-
-                    System.out.println("Club " + clubName + " added successfully!");
-                    break;
-
-                case 7:
-                    System.out.println("\n--- Win/Loss Statistics ---");
-                    System.out.print("Enter winning club: ");
-                    String winClubName = sc.nextLine();
-
-                    saveToFile("statistics.txt", winClubName + " won the match");
-
-                    System.out.println("Statistics saved successfully!");
-                    break;
-
-                case 8:
                     System.out.println("Exiting system...");
                     break;
 
@@ -116,9 +50,123 @@ public class Main {
                     System.out.println("Invalid choice!");
             }
 
-        } while (num != 8);
+        } while (num != 6);
 
         sc.close();
     }
-}
 
+    // ================= PLAYER MENU =================
+    public static void playerMenu() {
+        Scanner sc = new Scanner(System.in);
+        int ch;
+
+        do {
+            System.out.println("\n--- Player Management ---");
+            System.out.println("1. Add Player");
+            System.out.println("2. View Players");
+            System.out.println("3. Delete Player");
+            System.out.println("0. Back");
+
+            ch = sc.nextInt();
+
+            switch (ch) {
+                case 1: PlayerService.addPlayer(); break;
+                case 2: PlayerService.viewPlayers(); break;
+                case 3: PlayerService.deletePlayer(); break;
+            }
+
+        } while (ch != 0);
+    }
+
+    // ================= TEAM MENU =================
+    public static void teamMenu() {
+        Scanner sc = new Scanner(System.in);
+        int ch;
+
+        do {
+            System.out.println("\n--- Team Management ---");
+            System.out.println("1. Add Team");
+            System.out.println("2. View Teams");
+            System.out.println("3. Delete Team");
+            System.out.println("0. Back");
+
+            ch = sc.nextInt();
+
+            switch (ch) {
+                case 1: TeamService.addTeam(); break;
+                case 2: TeamService.viewTeams(); break;
+                case 3: TeamService.deleteTeam(); break;
+            }
+
+        } while (ch != 0);
+    }
+
+    // ================= MATCH MENU =================
+    public static void matchMenu() {
+        Scanner sc = new Scanner(System.in);
+        int ch;
+
+        do {
+            System.out.println("\n--- Match Management ---");
+            System.out.println("1. Add Match");
+            System.out.println("2. View Matches");
+            System.out.println("3. Delete Match");
+            System.out.println("0. Back");
+
+            ch = sc.nextInt();
+
+            switch (ch) {
+                case 1: MatchService.addMatch(); break;
+                case 2: MatchService.viewMatches(); break;
+                case 3: MatchService.deleteMatch(); break;
+            }
+
+        } while (ch != 0);
+    }
+
+    // ================= COACH MENU =================
+    public static void coachMenu() {
+        Scanner sc = new Scanner(System.in);
+        int ch;
+
+        do {
+            System.out.println("\n--- Coach Management ---");
+            System.out.println("1. Add Coach");
+            System.out.println("2. View Coaches");
+            System.out.println("3. Delete Coach");
+            System.out.println("0. Back");
+
+            ch = sc.nextInt();
+
+            switch (ch) {
+                case 1: CoachService.addCoach(); break;
+                case 2: CoachService.viewCoaches(); break;
+                case 3: CoachService.deleteCoach(); break;
+            }
+
+        } while (ch != 0);
+    }
+
+    // ================= STADIUM MENU =================
+    public static void stadiumMenu() {
+        Scanner sc = new Scanner(System.in);
+        int ch;
+
+        do {
+            System.out.println("\n--- Stadium Management ---");
+            System.out.println("1. Add Stadium");
+            System.out.println("2. View Stadiums");
+            System.out.println("3. Delete Stadium");
+            System.out.println("0. Back");
+
+            ch = sc.nextInt();
+
+            switch (ch) {
+                case 1: StadiumService.addStadium(); break;
+                case 2: StadiumService.viewStadiums(); break;
+                case 3: StadiumService.deleteStadium(); break;
+            }
+
+        } while (ch != 0);
+    }
+}
